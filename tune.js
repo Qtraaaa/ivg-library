@@ -64,6 +64,34 @@
         return out;
       },
     },
+    UM: {
+      lib: () => C.UM, dirs: ['orbit', 'fan'], name: 'Uncertainty Margin', ko: '불확실성의 여백', fmt: '닿지 못한 자리',
+      rule: '조금 줄이고 조금 돌리는 같은 변환을 수십–수백 번 되풀이한다. 여백은 지운 자리가 아니라 되풀이가 끝내 닿지 못한 자리다.',
+      refit: true,
+      ctrls(P) {
+        const reshape = P => { P.shape = C.UM.roughShape(C.rng('ivg2', 'UM', 'v1.0', 'shape', P.seed), P.K, P.amp, P.smooth, P.tw || 0); };
+        const lw = { key: 'lw', label: '선 굵기', type: 'range', min: 0.0003, max: 0.004, step: 0.0001, get: P => P.lw, set: (P, v) => { P.lw = v; } };
+        return P.dir === 'orbit' ? [
+          { key: 's', label: '한 번에 줄어드는 비 (1 = 돌기만)', type: 'range', min: 0.95, max: 1, step: 0.001, get: P => P.s, set: (P, v) => { P.s = v; } },
+          { key: 'th', label: '한 번에 도는 각', type: 'range', min: -8, max: 8, step: 0.05, get: P => P.th / D2R, set: (P, v) => { P.th = v * D2R; } },
+          { key: 'N', label: '되풀이 수', type: 'range', min: 10, max: 600, step: 1, get: P => P.N, set: (P, v) => { P.N = v; } },
+          { key: 'mv', label: '한 번에 옮기는 거리 (꼴 반지름 대비)', type: 'range', min: 0, max: 0.12, step: 0.001, get: P => P.mv, set: (P, v) => { P.mv = v; } },
+          { key: 'amp', label: '거칠기', type: 'range', min: 0, max: 0.45, step: 0.001, get: P => P.amp, set: (P, v) => { P.amp = v; reshape(P); } },
+          { key: 'smooth', label: '부드러운 거칠기', type: 'check', get: P => !!P.smooth, set: (P, v) => { P.smooth = !!v; reshape(P); } },
+          { key: 'tw', label: '비틀기', type: 'range', min: -0.6, max: 0.6, step: 0.01, get: P => P.tw || 0, set: (P, v) => { P.tw = v; reshape(P); } },
+          lw,
+        ] : [
+          { key: 's1', label: '사슬이 줄어드는 비', type: 'range', min: 0.8, max: 0.97, step: 0.001, get: P => P.s1, set: (P, v) => { P.s1 = v; } },
+          { key: 'q', label: '빈 원의 크기 (사슬 길이 대비)', type: 'range', min: 0, max: 0.7, step: 0.01, get: P => P.q, set: (P, v) => { P.q = v; } },
+          { key: 'psi', label: '사슬이 감기는 각', type: 'range', min: -10, max: 10, step: 0.1, get: P => P.psi / D2R, set: (P, v) => { P.psi = v * D2R; } },
+          { key: 'kap', label: '이웃 사슬 간격 (1 = 맞닿음)', type: 'range', min: 0.4, max: 2.5, step: 0.01, get: P => P.kap, set: (P, v) => { P.kap = v; } },
+          { key: 'arc', label: '돌림 전체 각 (360 = 한 바퀴)', type: 'range', min: 60, max: 360, step: 1, get: P => P.arc / D2R, set: (P, v) => { P.arc = v * D2R; } },
+          { key: 'gam', label: '이웃 꼴 간격 (1 = 맞닿음)', type: 'range', min: 0.5, max: 1.2, step: 0.01, get: P => P.gam, set: (P, v) => { P.gam = v; } },
+          { key: 'k', label: '꼭짓점 수', type: 'range', min: 3, max: 10, step: 1, get: P => P.k, set: (P, v) => { P.k = v; } },
+          { key: 'rho', label: '안쪽 비', type: 'range', min: 0.2, max: 0.9, step: 0.01, get: P => P.rho, set: (P, v) => { P.rho = v; } },
+        ];
+      },
+    },
     IT: {
       lib: () => C.IT, dirs: ['smooth', 'derham'], name: 'Iteration & Transformation', ko: '반복과 변형', fmt: '느려지는 변주',
       rule: '앞의 되풀이에 같은 연산을 한 번 더 해 다음 것을 만든다. 이웃의 차이는 등비로 줄고 0에 닿지 않는다.',
@@ -105,5 +133,5 @@
     const ctrls = S.ctrls(P).map(c => ({ key: c.key, label: c.label, type: c.type, min: c.min, max: c.max, step: c.step, options: c.options, value: c.get(P) }));
     return { P, L, ctrls };
   }
-  G.IVG2LIB = { GRAM, make, VERSION: '0.2.6' };
+  G.IVG2LIB = { GRAM, make, VERSION: '0.3.0' };
 })(typeof window !== 'undefined' ? window : globalThis);

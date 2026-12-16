@@ -1,5 +1,5 @@
 /* Effect Library 그리기 일꾼 — 문법 파일을 그대로 불러 OffscreenCanvas에 그린다. */
-importScripts('lib/ivg2-core.js', 'lib/ivg2-ed3.js', 'lib/ivg2-dm.js', 'lib/ivg2-ss.js', 'lib/ivg2-it.js', 'tune.js');
+importScripts('lib/ivg2-core.js', 'lib/ivg2-ed3.js', 'lib/ivg2-dm.js', 'lib/ivg2-ss.js', 'lib/ivg2-it.js', 'lib/ivg2-um.js', 'tune.js');
 const C = self.IVG2, T = self.IVG2LIB;
 self.onmessage = async e => {
   const m = e.data;

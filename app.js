@@ -6,21 +6,21 @@
 (function () {
   'use strict';
   const C = window.IVG2, T = window.IVG2LIB, $ = (s, r = document) => r.querySelector(s), V = $('#view');
-  const LIBV = '0.2.6', ORDER = ['ED', 'DM', 'SS', 'IT'];
-  const GV = { ED: '3.5.0', DM: '1.6.1', SS: '1.7.0', IT: '1.2.1' };
+  const LIBV = '0.3.0', ORDER = ['ED', 'DM', 'SS', 'IT', 'UM'];
+  const GV = { ED: '3.5.0', DM: '1.6.1', SS: '1.7.0', IT: '1.2.1', UM: '1.3.0' };
   // 목록 띠의 첫 시드: 기록에서 상세로 본 것(_기록/261210_*). 그다음은 1부터 차례로.
-  const SHOW = { ED: [10, 33, 42, 22], DM: [6, 2, 21, 13], SS: [37, 19, 29, 4], IT: [20, 1, 12, 17] };
+  const SHOW = { ED: [10, 33, 42, 22], DM: [6, 2, 21, 13], SS: [37, 19, 29, 4], IT: [20, 1, 12, 17], UM: [7, 21, 28, 20] };   // UM: v 1.2.0 시드 시트(_기록/lib030_UM130_시드1-36.jpg)에서
   // 첫 화면 순서: 대표 9장 가안(_기록/261216_라이브러리_v0.1.0_화면먼저.md 2절)
-  const HERO = [['ED', 17], ['DM', 20], ['SS', 4], ['IT', 20], ['ED', 22], ['DM', 22], ['SS', 20], ['IT', 12], ['IT', 19]];
+  const HERO = [['ED', 17], ['DM', 20], ['SS', 4], ['IT', 20], ['UM', 7], ['ED', 22], ['DM', 22], ['SS', 20], ['IT', 12], ['UM', 21], ['IT', 19]];
   // 방향마다 시간에 따라 움직일 손잡이와 폭(A). 폭은 손잡이 범위 안에서 잘린다.
   // 빛(광원)은 그림의 꾸밈이라 움직이지 않는다. 움직이는 것은 문법의 손잡이뿐이다(사용자 261216).
-  const SWEEP = { affine: ['th', 3], flow: ['om', 0.07], ifs: ['bend', 0.2], doyle: ['q', 3], smooth: ['amp', 0.7], derham: ['a0y', 0.1] };
+  const SWEEP = { affine: ['th', 3], flow: ['om', 0.07], ifs: ['bend', 0.2], doyle: ['q', 3], smooth: ['amp', 0.7], derham: ['a0y', 0.1], orbit: ['th', 0.6], fan: ['kap', 0.25] };
   const LIGHT = new Set(['lx', 'ly', 'lg', 'lr']);
   // ED는 패턴에 따라: 빗금이면 빗금 각도(되비친 조각이 함께 돈다), 거울 변이면 빛.
   // ED는 패턴에 따라: 빗금이면 빗금 각도, 고리면 고리 수, 거울 변 · 점이면 패턴 자체를 바꾼다(같은 거울이 무엇이든 되비친다).
   const POSTER = (g, i) => `img/poster_${g}0${i}.jpg`;
   // 방향은 한글 이름 없이 수학 이름만 쓴다(사용자 261216 "네이밍은 없어도 된다").
-  const DIRLAB = { mirror: 'mirror', affine: 'affine', flow: 'flow', ifs: 'IFS', doyle: 'Doyle', smooth: 'smooth', derham: 'de Rham' };
+  const DIRLAB = { mirror: 'mirror', affine: 'affine', flow: 'flow', ifs: 'IFS', doyle: 'Doyle', smooth: 'smooth', derham: 'de Rham', orbit: 'orbit', fan: 'fan' };
   // 문법 파일의 설명(describe)에 든 한글 방향 이름은 화면에서 뺀다.
   const NAMES = new Set(['거울 되비침', '한 변환의 궤도', '흐름의 궤도', '가지', '두 겹 나선 격자', '매끈해지는 되풀이', '잦아드는 갈라짐', '단계가 오르는 곡선', '가라앉는 무질서']);
   const cleanDesc = t => String(t).split(' · ').filter(x => !NAMES.has(x.trim())).join(' · ');
@@ -132,8 +132,8 @@
       <div class="title"><b>Infinite Visual<br>Grammar Manual</b><i>Effect Library — Designing Infinity Within Finite Frames</i></div>
       <div class="spec"><div class="gcode" id="hg">&nbsp;</div><div class="gname" id="hn">&nbsp;</div><dl id="hd"></dl>
         <div class="acts"><button class="solid" id="hgo">이 그림 조절하기 <span class="ar">→</span></button><button data-h="#/grid/ALL">결과 모음 <span class="ar">→</span></button></div><div class="meter"><i id="hm"></i></div></div>
-      <div class="cue">문법 네 개 · 시드마다 다른 그림 ↓</div></section><div id="grams"></div>
-      <footer><div><b>Infinite Visual Grammar Manual</b>Effect Library v ${LIBV} (가안) · ED ${GV.ED} · DM ${GV.DM} · SS ${GV.SS} · IT ${GV.IT}</div></footer>`;
+      <div class="cue">문법 다섯 개 · 시드마다 다른 그림 ↓</div></section><div id="grams"></div>
+      <footer><div><b>Infinite Visual Grammar Manual</b>Effect Library v ${LIBV} (가안) · ED ${GV.ED} · DM ${GV.DM} · SS ${GV.SS} · IT ${GV.IT} · UM ${GV.UM}</div></footer>`;
     for (const b of V.querySelectorAll('[data-h]')) b.onclick = () => go(b.dataset.h);
     hero($('#hero', V));
     const hz = $('#hero', V), onSc = () => { document.body.classList.toggle('solid', scrollY > innerHeight - 80); if (scrollY < innerHeight * 1.2) hz.style.setProperty('--sy', Math.round(scrollY)); }; addEventListener('scroll', onSc, { passive: true }); onLeave(() => removeEventListener('scroll', onSc));
@@ -147,10 +147,7 @@
       for (const b of sec.querySelectorAll('[data-h]')) b.onclick = () => go(b.dataset.h);
       ribbon($('.ribbon', sec), g, $('.count', sec));
     }
-    const um = document.createElement('section'); um.className = 'gram um';
-    um.innerHTML = `<div class="about"><div class="code"><span>U</span><span style="animation-delay:90ms">M</span></div><div class="en">Uncertainty Margin</div><div class="ko">불확실성의 여백</div>
-      <div class="rule">2판 코드 준비 중. 지금은 1판 포스터만 보인다.</div></div><div class="ribbon still"><div class="track">${[1, 2, 3].map(i => `<div class="t on"><img src="${POSTER('UM', i)}" alt="1판 UM0${i}"><div class="lb">1판 UM0${i}</div></div>`).join('')}</div></div>`;
-    box.appendChild(um);
+    // UM은 v 0.3.0부터 다른 문법과 같은 띠(2판 UM v 1.0.0). 1판 포스터는 조절 화면 아래에 있다.
     const seen = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }, { threshold: 0.2 });
     for (const sct of box.children) seen.observe(sct); onLeave(() => seen.disconnect());
   }
@@ -268,7 +265,7 @@
     let long = 0;   // 첫 칸의 실제 폭으로 정한다
     const add = () => {
       for (let k = 0; k < per; k++, n++) {
-        const gg = g === 'ALL' ? ORDER[n % 4] : g;
+        const gg = g === 'ALL' ? ORDER[n % ORDER.length] : g;
         const t = document.createElement('div'); t.className = 'tile'; t.tabIndex = 0; t.style.aspectRatio = `${F.W}/${F.H}`;
         t.innerHTML = `<canvas></canvas><div class="cap"><b>${gg}</b></div>`; G.appendChild(t);
         if (!long) { const tw = t.clientWidth || 360; long = Math.min(1400, Math.round((F.W >= F.H ? tw : tw * F.H / F.W) * Q)); }

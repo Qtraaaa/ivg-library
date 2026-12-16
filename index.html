@@ -26,6 +26,9 @@
   /* 위 띠 */
   #top { position: fixed; inset: 0 0 auto 0; z-index: 9; display: flex; align-items: center; gap: 24px; padding: 0 max(3vw, 16px); height: 56px; background: linear-gradient(#000c, #0000); }
   #top .brand { font: 800 15px/1 var(--lat); letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
+  /* 그림 위에 떠 있을 때는 글자 둘레에 어둠을 둔다(v 0.3.0) */
+  body:not(.solid) #top .brand, body:not(.solid) #top nav a:not(.on) { text-shadow: 0 0 2px #000, 0 0 6px #000, 0 0 14px #000; }
+  body:not(.solid) #top .brand span { color: #d0d0d0; }
   #top .brand span { font-weight: 300; text-transform: none; color: var(--dim); margin-left: 10px; }
   #top nav { display: flex; gap: 4px; margin-left: auto; }
   #top nav a { padding: 8px 12px; color: var(--dim); font-size: 14px; }
@@ -42,12 +45,14 @@
   .hero canvas + canvas { z-index: 2; opacity: 0; }
   .hero .title, .hero .spec, .hero .cue { z-index: 4; }
   /* v 0.2.5: 그림이 밝아져(DM · SS 1.6.0) 왼쪽 아래 글이 묻혔다 → 글 뒤에만 어둠을 깐다 */
+  /* v 0.3.0: 위쪽 머리글(사이트 이름 · 메뉴)도 밝은 그림(UM · SS 등) 위에서 묻혔다(사용자 261217) → 위에도 어둠 띠를 깐다 */
   .hero::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-    background: radial-gradient(120% 70% at 0% 100%, #000d 0%, #0009 30%, #0000 58%), linear-gradient(#0000 70%, #0006); }
+    background: linear-gradient(#000e 0, #000a 64px, #0000 160px), radial-gradient(120% 70% at 0% 100%, #000d 0%, #0009 30%, #0000 58%), linear-gradient(#0000 70%, #0006); }
   .hero .spec, .hero .title { opacity: calc(1 - var(--sy, 0) / 600); }
   .hero .title { position: absolute; right: max(3vw, 16px); top: 76px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; writing-mode: vertical-rl; pointer-events: none; }
   .hero .title b { background: var(--ink); color: #000; font: 800 clamp(30px, 5.6vh, 60px)/.92 var(--lat); letter-spacing: -.02em; padding: 16px 10px; text-transform: uppercase; white-space: nowrap; }
-  .hero .title i { font: 300 clamp(13px, 1.7vh, 17px)/1 var(--lat); font-style: normal; color: var(--ink); white-space: nowrap; text-shadow: 0 0 8px #000; }
+  /* 세로 글: 그림자만으로는 밝은 그림 위에서 읽히지 않았다(사용자 261217) → 위 흰 글상자와 짝인 검은 글상자 */
+  .hero .title i { font: 300 clamp(13px, 1.7vh, 17px)/1 var(--lat); font-style: normal; color: var(--ink); white-space: nowrap; background: #000d; padding: 12px 8px; }
   .spec { position: absolute; left: max(3vw, 16px); bottom: 36px; width: min(420px, 70vw); font: 400 13px/1.45 var(--lat), var(--ko); color: var(--ink); text-shadow: 0 0 10px #000, 0 0 2px #000; }
   .spec .gcode { font: 200 clamp(64px, 11vw, 150px)/.86 var(--lat); letter-spacing: -.04em; margin-bottom: 10px; overflow: hidden; padding-top: .04em; }
   .spec .gcode span, .gram .code span { display: inline-block; animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
@@ -57,7 +62,7 @@
   .spec dt { color: var(--dim); } .spec dd { margin: 0; font-variant-numeric: tabular-nums; }
   .spec .acts { display: flex; flex-wrap: wrap; gap: 8px; }
   .meter { height: 2px; background: #ffffff22; margin: 12px 0 0; } .meter i { display: block; height: 100%; width: 0; background: var(--ink); }
-  .cue { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; color: var(--dim); animation: bob 2.4s ease-in-out infinite; }
+  .cue { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; color: #d0d0d0; text-shadow: 0 0 2px #000, 0 0 6px #000, 0 0 12px #000; white-space: nowrap; animation: bob 2.4s ease-in-out infinite; }
 
   /* 문법 띠 */
   .gram { display: grid; grid-template-columns: minmax(260px, 30%) minmax(0, 1fr); border-top: 1px solid var(--line); }
