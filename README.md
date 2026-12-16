@@ -8,4 +8,4 @@
 - 구성: `index.html` · `app.js`(화면) · `tune.js`(손잡이) · `worker.js`(그리기 일꾼) · `lib/`(문법 파일) · `img/`(1판 포스터 15장)
 - 빌드 없이 정적 파일 그대로 열린다.
 
-Library v0.3.0 · ED 3.5.0 · DM 1.6.1 · SS 1.7.0 · IT 1.2.1 · UM 1.3.0
+Library v0.3.0 · ED 3.5.0 · DM 1.6.1 · SS 1.7.0 · IT 1.2.1 · UM 1.4.0
